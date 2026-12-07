@@ -18,7 +18,6 @@ const verificarAutenticacion = async (req, res, next) => {
     }
 }
 
-// Restringe el acceso a ciertos roles
 const permitirRoles = (...roles) => (req, res, next) => {
     if (!roles.includes(req.rol)) return res.status(403).json({ msg: "No tienes permisos para esta acción" })
     next()

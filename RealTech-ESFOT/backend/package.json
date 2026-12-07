@@ -8,15 +8,21 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js"
   },
-  "keywords": ["express", "mongodb", "esfot", "pruebas-tecnicas"],
+  "keywords": [
+    "express",
+    "mongodb",
+    "esfot",
+    "pruebas-tecnicas"
+  ],
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.19.0",
-    "nodemailer": "^7.0.9"
-  }
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.12",
+    "nodemailer": "^7.0.13"
+  },
+  "author": ""
 }
