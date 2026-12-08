@@ -1,69 +1,81 @@
-# RealTech-ESFOT – Backend (API RESTful)
+# RealTech-ESFOT
 
-**Tema 6:** Desarrollo de un sistema web para la simulación de pruebas técnicas basadas en casos de estudio de entornos empresariales reales y niveles de complejidad adaptativos para estudiantes de la ESFOT.
+Sistema web de simulación de pruebas técnicas adaptativas para estudiantes de la ESFOT (EPN).
 
-**Stack:** Node.js · Express 5 · MongoDB (Mongoose) · JWT · bcryptjs · Nodemailer
+**Stack:** MongoDB · Express · React (Vite) · Node.js
 
----
+## Integrantes
 
-## Sprint 0 – Configuración del ambiente (Backend)
+- Marjorie Valdivieso
+- Emely Bone
+- Maria Jose Paredes
 
-| # | Tarea | Estado |
-|---|-------|--------|
-| 1 | Instalar Node.js, MongoDB y Postman/Thunder Client | ✔ |
-| 2 | Crear carpeta `backend` e iniciar proyecto (`npm init -y`) | ✔ |
-| 3 | Habilitar ES Modules (`"type": "module"`) y scripts `start` / `dev` | ✔ |
-| 4 | Instalar dependencias: `express mongoose dotenv bcryptjs jsonwebtoken nodemailer cors` | ✔ |
-| 5 | Estructura de carpetas: `controllers / routers / models / middlewares / helpers / config` | ✔ |
-| 6 | Archivo `.env` y `.env.example` (puerto, BD, JWT, SMTP) + `.gitignore` | ✔ |
-| 7 | Servidor Express (`server.js`) con `express.json()`, `cors` y manejo de errores | ✔ |
-| 8 | Conexión a MongoDB (`database.js`) | ✔ |
-| 9 | Repositorio GitHub y ramas por integrante | ✔ |
+## Despliegue
 
-**Ejecución**
+| Capa | Plataforma | URL |
+|---|---|---|
+| Base de datos | MongoDB Atlas | - |
+| Backend | Render | https://realtech-esfot.onrender.com |
+| Frontend | Netlify | `https://realtechesfot.netlify.app/` |
+
+> El plan gratuito de Render se duerme por inactividad: la primera petición puede tardar ~50 s.
+
+## Estructura
+
+```
+RealTech-ESFOT/
+├── backend/    API REST (Express + Mongoose)
+└── frontend/   Cliente web (React + Vite + Tailwind)
+```
+
+## Variables de entorno
+
+**Backend (Render):**
+
+| Variable | Descripción |
+|---|---|
+| `MONGODB_URI_LOCAL` | Cadena de conexión de Atlas |
+| `JWT_SECRET` | Clave para firmar tokens |
+| `URL_FRONTEND` | URL de Netlify, **con `/` al final** |
+| `HOST_MAILTRAP`, `PORT_MAILTRAP`, `USER_MAILTRAP`, `PASS_MAILTRAP` | Datos del servicio de correo |
+
+**Frontend (Netlify):**
+
+| Variable | Valor |
+|---|---|
+| `VITE_BACKEND_URL` | `https://realtech-esfot.onrender.com/api` |
+
+No subas archivos `.env` al repositorio.
+
+## Configuración de despliegue
+
+- **Render:** Root Directory `RealTech-ESFOT/backend` · Build `npm install` · Start `npm start`
+- **Netlify:** Base directory `RealTech-ESFOT/frontend` · Build `npm run build` · Publish `dist`
+- `frontend/public/_redirects` con `/*  /index.html  200` para que funcionen las rutas de React.
+
+## Sprint 1: gestión de cuenta
+
+| Método | Ruta (`/api`) | Función | Pantalla |
+|---|---|---|---|
+| POST | `/registro` | Crear cuenta (envía correo) | Register |
+| GET | `/confirmar/:token` | Confirmar correo | Confirm |
+| POST | `/login` | Iniciar sesión (JWT) | Login |
+| POST | `/recuperarpassword` | Pedir enlace de recuperación | Forgot |
+| GET | `/recuperarpassword/:token` | Validar token | Reset |
+| POST | `/nuevopassword/:token` | Crear nueva contraseña | Reset |
+
+## Ejecutar en local
+
 ```bash
+# Backend
+cd RealTech-ESFOT/backend
 npm install
-cp .env.example .env     # completar valores
+npm run dev
+
+# Frontend
+cd RealTech-ESFOT/frontend
+npm install
 npm run dev
 ```
 
-## Sprint 1 – Módulo Usuarios (Estudiantes / Docentes)
-
-Equivalente al "Módulo Veterinarios" del ejemplo: gestión de cuentas y acceso, base para los siguientes módulos (casos de estudio, pruebas, motor adaptativo).
-
-**Modelo `Usuario`:** nombre, apellido, email (único), password (cifrado), celular, carrera, semestre, `nivelComplejidad` (basico | intermedio | avanzado), `rol` (estudiante | docente | admin), status, token, confirmEmail.
-
-| Historia de usuario | Método | Endpoint | Acceso |
-|---|---|---|---|
-| Registrarme como estudiante | POST | `/api/registro` | Público |
-| Confirmar cuenta por correo | GET | `/api/confirmar/:token` | Público |
-| Iniciar sesión (JWT) | POST | `/api/login` | Público |
-| Solicitar recuperación de password | POST | `/api/recuperarpassword` | Público |
-| Validar token de recuperación | GET | `/api/recuperarpassword/:token` | Público |
-| Crear nuevo password | POST | `/api/nuevopassword/:token` | Público |
-| Ver mi perfil | GET | `/api/perfil` | JWT |
-| Actualizar mi perfil | PUT | `/api/usuario/:id` | JWT |
-| Cambiar mi password | PUT | `/api/usuario/actualizarpassword/:id` | JWT |
-
-### Ejemplos (Postman)
-```
-POST /api/registro        { "nombre":"Ana","apellido":"Pérez","email":"ana@epn.edu.ec","password":"123456" }
-POST /api/login           { "email":"ana@epn.edu.ec","password":"123456" }
-GET  /api/perfil          Header: Authorization: Bearer <token>
-```
-
----
-
-## Registro de avance del Scrum Master
-
-**RealTech-ESFOT**
-### Distribución de actividades prácticas
-
-| Integrante | Backend | Frontend |
-|:---|:---:|:---:|
-| Emely Bone | ✅ Cumple |  No cumple |
-| Marjorie Valdivieso | ✅ Cumple | ✅ Cumple |
-| Maria Jose Paredes |  No cumple | ✅ Cumple |
-
-
-
+Crea un `.env` en cada carpeta con las variables de arriba (en el frontend usa `VITE_BACKEND_URL=http://localhost:3000/api`).
