@@ -25,7 +25,7 @@ Sistema web de simulación de pruebas técnicas adaptativas para estudiantes de 
 ```
 RealTech-ESFOT/
 ├── backend/    API REST (Express + Mongoose)
-└── frontend/   Cliente web (React + Vite + Tailwind)
+└── frontend/   Cliente web (React + Vite)
 ```
 
 ## Variables de entorno
