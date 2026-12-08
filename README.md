@@ -16,7 +16,7 @@ Sistema web de simulación de pruebas técnicas adaptativas para estudiantes de 
 |---|---|---|
 | Base de datos | MongoDB Atlas | - |
 | Backend | Render | https://realtech-esfot.onrender.com |
-| Frontend | Netlify | `https://realtechesfot.netlify.app/` |
+| Frontend | Netlify | https://realtechesfot.netlify.app |
 
 > El plan gratuito de Render se duerme por inactividad: la primera petición puede tardar ~50 s.
 
