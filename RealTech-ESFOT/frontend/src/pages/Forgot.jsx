@@ -1,6 +1,17 @@
 import { Link } from 'react-router'
+import { useForm } from 'react-hook-form'
+import { useFetch } from '../hooks/useFetch'
 
 export const Forgot = () => {
+    const { register, handleSubmit, reset } = useForm()
+    const { fetchDataBackend, loading } = useFetch()
+
+    const sendMail = async (data) => {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/recuperarpassword`
+        const response = await fetchDataBackend(url, data, "POST")
+        if (response) reset()
+    }
+
     return (
         <div className="flex flex-col sm:flex-row h-screen">
             {/* Formulario de recuperación */}
@@ -12,7 +23,7 @@ export const Forgot = () => {
                     </p>
 
                     {/* Formulario */}
-                    <form>
+                    <form onSubmit={handleSubmit(sendMail)}>
                         {/* Campo correo electrónico */}
                         <div className="mb-4">
                             <label className="mb-2 block text-sm font-semibold text-gray-700">Correo institucional</label>
@@ -21,16 +32,17 @@ export const Forgot = () => {
                                 placeholder="ejemplo@epn.edu.ec" 
                                 className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-900"
                                 required
-                            />
+                            {...register("email", { required: true })} />
                         </div>
 
                         {/* Botón Enviar correo */}
                         <div className="mb-3">
                             <button 
                                 type="submit"
+                                disabled={loading}
                                 className="bg-blue-900 text-white font-semibold border py-2.5 w-full rounded-xl mt-4 hover:bg-blue-800 transition duration-300 shadow-sm"
                             >
-                                Enviar instrucciones
+                                {loading ? "Enviando..." : "Enviar instrucciones"}
                             </button>
                         </div>
                     </form>

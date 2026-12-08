@@ -21,13 +21,13 @@ export function useFetch(){
                 data
             })
             toast.dismiss(loadingToast)
-            toast.success(response?.data?.msg)
+            if (response?.data?.msg) toast.success(response.data.msg)
             return response?.data
             
         } catch (error) {
             toast.dismiss(loadingToast)
             toast.error(error.response?.data?.msg || "Ocurrio un error inesperado")
-            console.error
+            console.error(error)
         }
 
         finally{

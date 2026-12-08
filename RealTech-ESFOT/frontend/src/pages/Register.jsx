@@ -1,9 +1,23 @@
 import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { useForm } from "react-hook-form"
+import { useFetch } from "../hooks/useFetch"
 
 export const Register = () => {
     const [showPassword, setShowPassword] = useState(false)
+    const { register, handleSubmit, reset } = useForm()
+    const { fetchDataBackend, loading } = useFetch()
+    const navigate = useNavigate()
+
+    const registerUser = async (data) => {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/registro`
+        const response = await fetchDataBackend(url, data, "POST")
+        if (response) {
+            reset()
+            setTimeout(() => navigate("/login"), 3000)
+        }
+    }
 
     return (
         <div className="flex flex-col sm:flex-row min-h-screen">
@@ -16,7 +30,7 @@ export const Register = () => {
                     <p className="text-gray-500 text-center mb-6 text-sm">Crea tu cuenta institucional en la ESFOT</p> 
                     
                     {/* Formulario */}
-                    <form className="space-y-3">
+                    <form className="space-y-3" onSubmit={handleSubmit(registerUser)}>
 
                         {/* Campo nombre */}
                         <div>
@@ -26,7 +40,7 @@ export const Register = () => {
                                 placeholder="Ingresa tu nombre" 
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" 
                                 required
-                            />
+                            {...register("nombre", { required: true })} />
                         </div>
 
                         {/* Campo apellido */}
@@ -37,7 +51,7 @@ export const Register = () => {
                                 placeholder="Ingresa tu apellido" 
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" 
                                 required
-                            />
+                            {...register("apellido", { required: true })} />
                         </div>
 
                         {/* Campo dirección */}
@@ -47,7 +61,7 @@ export const Register = () => {
                                 type="text" 
                                 placeholder="Ingresa tu dirección de domicilio" 
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" 
-                            />
+                            {...register("direccion")} />
                         </div>
                         
                         {/* Campo celular */}
@@ -58,7 +72,7 @@ export const Register = () => {
                                 inputMode="tel" 
                                 placeholder="Ingresa tu número celular" 
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" 
-                            />
+                            {...register("celular")} />
                         </div>
 
                         {/* Campo correo electrónico */}
@@ -69,7 +83,7 @@ export const Register = () => {
                                 placeholder="ejemplo@epn.edu.ec" 
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" 
                                 required
-                            />
+                            {...register("email", { required: true })} />
                         </div>
 
                         {/* Campo Contraseña */}
@@ -81,7 +95,7 @@ export const Register = () => {
                                     placeholder="************"
                                     className="w-full rounded-md border border-gray-300 py-2 px-3 pr-10 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900"
                                     required
-                                />
+                                {...register("password", { required: true, minLength: 6 })} />
 
                                 <button
                                     type="button"
@@ -98,9 +112,10 @@ export const Register = () => {
                         <div className="pt-2">
                             <button 
                                 type="submit"
+                                disabled={loading}
                                 className="bg-blue-900 text-white font-semibold border py-2.5 w-full rounded-xl hover:bg-blue-800 transition duration-300 shadow-sm"
                             >
-                                Registrarse
+                                {loading ? "Registrando..." : "Registrarse"}
                             </button>
                         </div>
 

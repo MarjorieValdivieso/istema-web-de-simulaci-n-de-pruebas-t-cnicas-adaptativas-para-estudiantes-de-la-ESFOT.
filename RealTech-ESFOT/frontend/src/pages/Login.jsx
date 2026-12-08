@@ -1,9 +1,23 @@
 import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { useForm } from "react-hook-form"
+import { useFetch } from "../hooks/useFetch"
 
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const { register, handleSubmit } = useForm()
+    const { fetchDataBackend, loading } = useFetch()
+    const navigate = useNavigate()
+
+    const loginUser = async (data) => {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/login`
+        const response = await fetchDataBackend(url, data, "POST")
+        if (response?.token) {
+            localStorage.setItem("auth", JSON.stringify(response))
+            navigate("/dashboard")
+        }
+    }
 
     return (
         <div className="flex flex-col sm:flex-row h-screen">
@@ -28,7 +42,7 @@ const Login = () => {
                     <p className="text-gray-500 text-center my-3 text-sm">Por favor ingresa tus credenciales institucionales</p>
 
                     {/* Formulario */}
-                    <form className="mt-6">
+                    <form className="mt-6" onSubmit={handleSubmit(loginUser)}>
 
                         {/* Campo Correo */}
                         <div className="mb-4">
@@ -38,7 +52,7 @@ const Login = () => {
                                 placeholder="ejemplo@epn.edu.ec"
                                 className="w-full rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 px-3 py-2 text-gray-700 text-sm"
                                 required
-                            />
+                            {...register("email", { required: true })} />
                         </div>
 
                         {/* Campo Contraseña */}
@@ -51,7 +65,7 @@ const Login = () => {
                                     placeholder="************"
                                     className="w-full rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 px-3 py-2 pr-10 text-gray-700 text-sm"
                                     required
-                                />
+                                {...register("password", { required: true })} />
 
                                 <button
                                     type="button"
@@ -65,9 +79,9 @@ const Login = () => {
                         </div>
 
                         {/* Botón login */}
-                        <Link to="/dashboard" className="block w-full py-2.5 text-center bg-blue-900 text-white font-semibold rounded-xl hover:bg-blue-800 transition duration-300 shadow-sm mt-6">
-                            Iniciar sesión
-                        </Link>
+                        <button type="submit" disabled={loading} className="block w-full py-2.5 text-center bg-blue-900 text-white font-semibold rounded-xl hover:bg-blue-800 transition duration-300 shadow-sm mt-6 disabled:opacity-60">
+                            {loading ? "Ingresando..." : "Iniciar sesión"}
+                        </button>
 
                     </form>
 

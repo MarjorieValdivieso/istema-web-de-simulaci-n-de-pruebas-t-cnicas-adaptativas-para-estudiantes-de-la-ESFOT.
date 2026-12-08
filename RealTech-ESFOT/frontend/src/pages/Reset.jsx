@@ -1,9 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { useForm } from 'react-hook-form'
+import { toast } from 'react-toastify'
+import { useFetch } from '../hooks/useFetch'
 import { FaLock } from 'react-icons/fa'
 
 const Reset = () => {
-    // Puedes cambiar temporalmente a true para visualizar el formulario de cambio de contraseña
-    const [tokenback, setTokenBack] = useState(true);
+    const { token } = useParams()
+    const navigate = useNavigate()
+    const { fetchDataBackend, loading } = useFetch()
+    const { register, handleSubmit } = useForm()
+    const [tokenback, setTokenBack] = useState(false)
+    const checked = useRef(false)
+
+    // Verifica que el token del enlace sea válido
+    useEffect(() => {
+        if (checked.current) return
+        checked.current = true
+        const verifyToken = async () => {
+            const url = `${import.meta.env.VITE_BACKEND_URL}/recuperarpassword/${token}`
+            const response = await fetchDataBackend(url, null, "GET")
+            if (response) setTokenBack(true)
+        }
+        verifyToken()
+    }, [])
+
+    const changePassword = async (data) => {
+        if (data.password !== data.confirmPassword) {
+            toast.error("Los passwords no coinciden")
+            return
+        }
+        const url = `${import.meta.env.VITE_BACKEND_URL}/nuevopassword/${token}`
+        const response = await fetchDataBackend(url, data, "POST")
+        if (response) setTimeout(() => navigate("/login"), 3000)
+    }
 
     return (
         <div className="flex flex-col items-center justify-center h-screen bg-slate-50 px-4">
@@ -22,7 +52,7 @@ const Reset = () => {
                 </p>
 
                 {tokenback ? (
-                    <form className="w-full space-y-4 text-left">
+                    <form className="w-full space-y-4 text-left" onSubmit={handleSubmit(changePassword)}>
                         <div>
                             {/* Campo nueva contraseña */}
                             <label className="mb-1 block text-sm font-semibold text-gray-700">Nueva contraseña</label>
@@ -31,7 +61,7 @@ const Reset = () => {
                                 placeholder="Ingresa tu nueva contraseña"
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900"
                                 required
-                            />
+                            {...register("password", { required: true, minLength: 6 })} />
                         </div>
 
                         <div>
@@ -42,12 +72,13 @@ const Reset = () => {
                                 placeholder="Repite tu contraseña"
                                 className="w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900"
                                 required
-                            />
+                            {...register("confirmPassword", { required: true })} />
                         </div>
 
                         <div className="pt-2">
                             <button 
                                 type="submit"
+                                disabled={loading}
                                 className="bg-blue-900 text-white font-semibold border py-2.5 w-full rounded-xl hover:bg-blue-800 transition duration-300 shadow-sm"
                             >
                                 Actualizar Contraseña
