@@ -1,9 +1,16 @@
 import { Router } from "express"
 import {
-    registro, confirmarMail, login, recuperarPassword, comprobarTokenPassword,
-    crearNuevoPassword, perfil, actualizarPerfil, actualizarPassword
+    registro,
+    confirmarMail,
+    login,
+    recuperarPassword,
+    comprobarTokenPassword,
+    crearNuevoPassword,
+    perfil,
+    actualizarPerfil,
+    actualizarPassword
 } from "../controllers/usuario_controller.js"
-import { verificarAutenticacion } from "../middlewares/verificarAutenticacion.js"
+import { verificarTokenJWT } from "../middlewares/JWT.js"
 
 const router = Router()
 
@@ -14,8 +21,8 @@ router.post("/recuperarpassword", recuperarPassword)
 router.get("/recuperarpassword/:token", comprobarTokenPassword)
 router.post("/nuevopassword/:token", crearNuevoPassword)
 
-router.get("/perfil", verificarAutenticacion, perfil)
-router.put("/usuario/actualizarpassword/:id", verificarAutenticacion, actualizarPassword)
-router.put("/usuario/:id", verificarAutenticacion, actualizarPerfil)
+router.get("/perfil", verificarTokenJWT, perfil)
+router.put("/usuario/actualizarpassword/:id", verificarTokenJWT, actualizarPassword)
+router.put("/usuario/:id", verificarTokenJWT, actualizarPerfil)
 
 export default router
