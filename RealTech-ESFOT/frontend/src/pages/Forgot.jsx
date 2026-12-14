@@ -1,60 +1,59 @@
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
+import { ToastContainer } from 'react-toastify'
+import { FaKey } from 'react-icons/fa'
 import { useFetch } from '../hooks/useFetch'
 
 export const Forgot = () => {
-    const { register, handleSubmit, reset } = useForm()
+    const { register, handleSubmit, formState: { errors } } = useForm()
     const { fetchDataBackend, loading } = useFetch()
 
-    const sendMail = async (data) => {
+    const sendMail = async (dataForm) => {
         const url = `${import.meta.env.VITE_BACKEND_URL}/recuperarpassword`
-        const response = await fetchDataBackend(url, data, "POST")
-        if (response) reset()
+        await fetchDataBackend(url, dataForm, "POST")
     }
 
     return (
-        <div className="flex flex-col sm:flex-row h-screen">
-            {/* Formulario de recuperación */}
-            <div className="w-full sm:w-1/2 h-screen bg-white flex justify-center items-center px-6">
-                <div className="md:w-4/5 sm:w-full max-w-md">
-                    <h1 className="text-3xl font-extrabold mb-2 text-center text-blue-950">¿Olvidaste tu contraseña?</h1>
-                    <p className="text-gray-500 text-center mb-8 text-sm">
-                        No te preocupes, ingresa tu correo institucional para enviarte las instrucciones de recuperación.
+        <div className="flex flex-col sm:flex-row min-h-screen bg-slate-50">
+            <ToastContainer />
+
+            <div className="w-full sm:w-1/2 bg-white flex justify-center items-center p-6">
+                <div className="w-full max-w-md">
+                    <span className="inline-block bg-blue-100 text-blue-900 text-xs font-bold px-3 py-1 rounded-full uppercase mb-3">
+                        Recuperación de Acceso
+                    </span>
+                    <h1 className="text-3xl font-black text-blue-950 mb-2">¿Olvidaste tu contraseña?</h1>
+                    <p className="text-gray-500 text-sm mb-6">
+                        Ingresa tu correo registrado y te enviaremos un enlace para restablecer tu clave.
                     </p>
 
-                    {/* Formulario */}
-                    <form onSubmit={handleSubmit(sendMail)}>
-                        {/* Campo correo electrónico */}
-                        <div className="mb-4">
-                            <label className="mb-2 block text-sm font-semibold text-gray-700">Correo institucional</label>
-                            <input 
-                                type="email" 
-                                placeholder="ejemplo@epn.edu.ec" 
-                                className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-900"
-                                required
-                            {...register("email", { required: true })} />
+                    <form onSubmit={handleSubmit(sendMail)} className="space-y-4">
+                        <div>
+                            <label className="mb-1.5 block text-sm font-semibold text-gray-700">Correo electrónico</label>
+                            <input
+                                type="email"
+                                placeholder="estudiante@epn.edu.ec"
+                                className="block w-full rounded-xl border border-gray-300 py-2.5 px-3 text-gray-700 focus:border-blue-900 focus:outline-none"
+                                {...register("email", { required: "El correo electrónico es obligatorio" })}
+                            />
+                            {errors.email && <p className="text-red-700 text-xs mt-1">{errors.email.message}</p>}
                         </div>
 
-                        {/* Botón Enviar correo */}
-                        <div className="mb-3">
-                            <button 
-                                type="submit"
-                                disabled={loading}
-                                className="bg-blue-900 text-white font-semibold border py-2.5 w-full rounded-xl mt-4 hover:bg-blue-800 transition duration-300 shadow-sm"
-                            >
-                                {loading ? "Enviando..." : "Enviar instrucciones"}
-                            </button>
-                        </div>
+                        <button
+                            disabled={loading}
+                            className="bg-blue-900 text-white font-bold py-3 w-full rounded-xl hover:bg-blue-800 transition shadow-sm cursor-pointer disabled:opacity-60"
+                        >
+                            {loading ? "Enviando..." : "Enviar enlace de recuperación"}
+                        </button>
                     </form>
 
-                    <div className="mt-6 text-xs border-b border-gray-200 py-2" />
+                    <hr className="my-6 border-gray-200" />
 
-                    {/* Enlace para iniciar sesión si ya posee una cuenta */}
-                    <div className="mt-4 text-sm flex justify-between items-center">
-                        <span className="text-gray-600">¿Ya recordaste tu contraseña?</span>
-                        <Link 
-                            to="/login" 
-                            className="py-2 px-4 bg-slate-100 text-blue-900 font-semibold border border-blue-200 rounded-xl hover:bg-blue-900 hover:text-white transition duration-300"
+                    <div className="text-sm flex justify-between items-center">
+                        <span className="text-gray-600">¿Recordaste tu contraseña?</span>
+                        <Link
+                            to="/login"
+                            className="py-2 px-5 bg-blue-50 text-blue-900 font-bold border border-blue-200 rounded-xl hover:bg-blue-100 transition"
                         >
                             Iniciar sesión
                         </Link>
@@ -62,18 +61,15 @@ export const Forgot = () => {
                 </div>
             </div>
 
-            {/* Imagen lateral académica / tecnológica */}
-            <div className="w-full sm:w-1/2 h-1/3 sm:h-screen bg-gradient-to-br from-blue-900 to-blue-950 flex flex-col justify-center items-center text-white p-12 sm:block hidden bg-[url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1000&auto=format&fit=crop')] bg-no-repeat bg-cover bg-center relative">
-                <div className="absolute inset-0 bg-blue-950 opacity-60"></div>
-                <div className="relative z-10 flex flex-col justify-center h-full max-w-md">
-                    <h2 className="text-3xl font-bold mb-4">Simulador ESFOT</h2>
-                    <p className="text-blue-100 text-sm leading-relaxed">
-                        Recupera el acceso a tus evaluaciones técnicas adaptativas y mantén tu progreso académico al día.
-                    </p>
+            <div className="hidden sm:flex sm:w-1/2 bg-blue-950 text-white flex-col justify-center items-center p-12 text-center">
+                <div className="bg-blue-900 p-6 rounded-2xl border border-blue-800 mb-6">
+                    <FaKey size={56} className="text-blue-200" />
                 </div>
+                <h2 className="text-3xl font-black mb-3">ESFOT TEST</h2>
+                <p className="text-blue-200 max-w-md text-sm leading-relaxed">
+                    Sistema web de simulación de pruebas técnicas adaptativas de la Escuela de Formación de Tecnólogos - EPN.
+                </p>
             </div>
         </div>
     )
 }
-
-export default Forgot

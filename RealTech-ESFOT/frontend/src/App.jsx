@@ -1,49 +1,66 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
-import { ToastContainer } from 'react-toastify'
+import { useEffect } from 'react'
 import { Home } from './pages/Home'
 import Login from './pages/Login'
 import { Register } from './pages/Register'
 import { Forgot } from './pages/Forgot'
 import { Confirm } from './pages/Confirm'
 import { NotFound } from './pages/NotFound'
+import { Forbidden } from './pages/Forbidden'
 import Dashboard from './layout/Dashboard'
 import Profile from './pages/Profile'
-import Panel from './pages/Panel'
-// Importa tus componentes adaptados para exámenes/preguntas en lugar de los genéricos o de veterinaria:
-import QuestionList from './pages/List' // (Antes List)
-import TestDetails from './pages/Details'     // (Antes Details)
-import CreateTest from './pages/Create'       // (Antes Create)
-import UpdateTest from './pages/Update'       // (Antes Update)
+import List from './pages/List'
+import Details from './pages/Details'
+import Create from './pages/Create'
+import Update from './pages/Update'
+import Chat from './pages/Chat'
 import Reset from './pages/Reset'
+import Panel from './pages/Panel'
+import PublicRoute from './routes/PublicRoute'
+import ProtectedRoute from './routes/ProtectedRoute'
+import storeProfile from './context/storeProfile'
+import storeAuth from './context/storeAuth'
 
 function App() {
-  return (
-    <>
-      <ToastContainer position="top-right" />
-      <BrowserRouter>
-        <Routes>
-          {/* Rutas Públicas */}
-          <Route index element={<Home/>}/>
-          <Route path='login' element={<Login/>}/>
-          <Route path='register' element={<Register/>}/>
-          <Route path='forgot/:id' element={<Forgot/>}/>
-          <Route path='confirm/:token' element={<Confirm/>}/>
-          <Route path='reset/:token' element={<Reset/>}/>
-          <Route path='*' element={<NotFound />} />
+  const { token } = storeAuth()
 
-          {/* Rutas Privadas / Dashboard del Estudiante o Administrador */}
-          <Route path='/dashboard' element={<Dashboard/>}>
-            <Route index element={<Panel/>}/>
-            <Route path='profile' element={<Profile/>}/>
-            <Route path='questions' element={<QuestionList/>}/> {/* Gestión de preguntas/exámenes */}
-            <Route path='details/:id' element={<TestDetails/>}/>
-            <Route path='create' element={<CreateTest/>}/>
-            <Route path='update/:id' element={<UpdateTest/>}/>
+  useEffect(() => {
+    if (token) {
+      storeProfile.getState().profile()
+    }
+  }, [token])
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<PublicRoute />}>
+          <Route index element={<Home />} />
+          <Route path='login' element={<Login />} />
+          <Route path='register' element={<Register />} />
+          <Route path='forgot' element={<Forgot />} />
+          <Route path='forgot/:id' element={<Forgot />} />
+          <Route path='confirm/:token' element={<Confirm />} />
+          <Route path='confirmar/:token' element={<Confirm />} />
+          <Route path='reset/:token' element={<Reset />} />
+          <Route path='forbidden' element={<Forbidden />} />
+          <Route path='*' element={<NotFound />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path='/dashboard' element={<Dashboard />}>
+            <Route index element={<Panel />} />
+            <Route path='profile' element={<Profile />} />
+            <Route path='list' element={<List />} />
+            <Route path='details/:id' element={<Details />} />
+            <Route path='create' element={<Create />} />
+            <Route path='update/:id' element={<Update />} />
+            <Route path='chat' element={<Chat />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
-    </>
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
 export default App
+

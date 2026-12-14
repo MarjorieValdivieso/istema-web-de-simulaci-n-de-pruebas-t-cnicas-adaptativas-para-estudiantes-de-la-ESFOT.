@@ -1,53 +1,28 @@
+import { FaUserGraduate } from "react-icons/fa"
+import storeProfile from "../../context/storeProfile"
 
 export const CardProfile = () => {
+    const { user } = storeProfile()
 
-
-    
     return (
-
-        <div className="bg-white border border-slate-200 h-auto p-4 flex flex-col items-center justify-between shadow-xl rounded-lg">
-
-            {/* Contenedor de la imagen de perfil */}
-            <div className="relative">
-
-                {/* Imagen del usuario */}
-                <img src="https://cdn-icons-png.flaticon.com/512/4715/4715329.png" alt="img-client" className="m-auto rounded-full border-2 border-gray-300" width={120} height={120} />
-
-
-                {/* Botón para seleccionar o cambiar la imagen de perfil */}
-                <label className="absolute bottom-0 right-0 bg-blue-400  text-white rounded-full p-2 cursor-pointer hover:bg-emerald-400">📷
-                    <input type="file" accept="image/*" className="hidden" />
-                </label>
+        <div className="bg-white border border-slate-200 p-6 flex flex-col items-center shadow-xs rounded-2xl space-y-3">
+            <div className="w-24 h-24 rounded-full bg-blue-50 border-2 border-blue-900 flex items-center justify-center text-blue-900">
+                <FaUserGraduate size={44} />
             </div>
 
+            <h3 className="font-bold text-lg text-blue-950">
+                {user?.nombre} {user?.apellido}
+            </h3>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-900 uppercase">
+                {user?.rol || "Estudiante ESFOT"}
+            </span>
 
-
-            {/* Nombre del usuario */}
-            <div className="self-start">
-                <b>Nombre:</b><p className="inline-block ml-3"></p>
-            </div>
-
-
-            {/* Apellido del usuario */}
-            <div className="self-start">
-                <b>Apellido:</b><p className="inline-block ml-3"></p>
-            </div >
-
-
-            {/* Dirección del usuario */}
-            <div className="self-start">
-                <b>Dirección:</b><p className="inline-block ml-3"></p>
-            </div>
-
-
-            {/* Teléfono del usuario */}
-            <div className="self-start">
-                <b>Teléfono:</b><p className="inline-block ml-3"></p>
-            </div>
-
-            {/* Correo del usuario */}
-            <div className="self-start">
-                <b>Correo:</b><p className="inline-block ml-3"></p>
+            <div className="w-full pt-4 border-t border-slate-100 space-y-2 text-sm text-gray-700">
+                <p><b>Nombre:</b> {user?.nombre || "---"}</p>
+                <p><b>Apellido:</b> {user?.apellido || "---"}</p>
+                <p><b>Dirección:</b> {user?.direccion || "---"}</p>
+                <p><b>Teléfono:</b> {user?.celular || user?.telefono || "---"}</p>
+                <p><b>Correo:</b> {user?.email || "---"}</p>
             </div>
         </div>
     )

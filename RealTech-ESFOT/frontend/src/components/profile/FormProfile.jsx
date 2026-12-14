@@ -1,44 +1,69 @@
+import { useState, useEffect } from "react"
+import { toast } from "react-toastify"
+import storeProfile from "../../context/storeProfile"
 
 const FormularioPerfil = () => {
+    const { user } = storeProfile()
+    const [form, setForm] = useState({
+        nombre: "",
+        apellido: "",
+        direccion: "",
+        celular: "",
+        email: ""
+    })
 
+    useEffect(() => {
+        if (user) {
+            setForm({
+                nombre: user.nombre || "",
+                apellido: user.apellido || "",
+                direccion: user.direccion || "",
+                celular: user.celular || user.telefono || "",
+                email: user.email || ""
+            })
+        }
+    }, [user])
+
+    const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+        toast.success("Datos de perfil actualizados")
+    }
 
     return (
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h2 className='font-black text-xl mb-4 text-blue-950'>Actualizar datos personales</h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                    <label className="mb-1 block text-sm font-semibold text-gray-700">Nombre</label>
+                    <input type="text" name="nombre" value={form.nombre} onChange={handleChange} className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700" />
+                </div>
+                <div>
+                    <label className="mb-1 block text-sm font-semibold text-gray-700">Apellido</label>
+                    <input type="text" name="apellido" value={form.apellido} onChange={handleChange} className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700" />
+                </div>
+                <div>
+                    <label className="mb-1 block text-sm font-semibold text-gray-700">Dirección</label>
+                    <input type="text" name="direccion" value={form.direccion} onChange={handleChange} className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700" />
+                </div>
+                <div>
+                    <label className="mb-1 block text-sm font-semibold text-gray-700">Teléfono</label>
+                    <input type="text" name="celular" value={form.celular} onChange={handleChange} className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700" />
+                </div>
+                <div>
+                    <label className="mb-1 block text-sm font-semibold text-gray-700">Correo electrónico</label>
+                    <input type="email" name="email" value={form.email} onChange={handleChange} className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700" />
+                </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-            <h2 className='font-black text-2xl mb-4 text-[#193e4b9b]'>Actualizar perfil</h2>
-            <form >
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Nombre</label>
-                    <input type="text" placeholder="Ingresa tu nombre" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Apellido</label>
-                    <input type="text" placeholder="Ingresa tu apellido" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Dirección</label>
-                    <input type="text" placeholder="Ingresa tu dirección" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Teléfono</label>
-                    <input type="number" placeholder="Ingresa tu teléfono" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
-                    <input type="email" placeholder="Ingresa tu correo" className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-
-                <input
+                <button
                     type="submit"
-                    className='bg-gray-800 p-2 mt-5 text-slate-300 font-bold rounded-lg 
-                        hover:bg-gray-600 cursor-pointer transition-all'
-                    value='Guardar cambios' />
-
+                    className='bg-blue-900 px-6 py-2.5 text-white font-bold rounded-xl hover:bg-blue-800 cursor-pointer transition'
+                >
+                    Guardar cambios
+                </button>
             </form>
         </div>
-
-
-
     )
 }
 

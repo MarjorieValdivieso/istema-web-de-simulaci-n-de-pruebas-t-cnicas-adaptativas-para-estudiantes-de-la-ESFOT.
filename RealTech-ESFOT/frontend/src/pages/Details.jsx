@@ -1,112 +1,59 @@
-/* eslint-disable no-unused-vars */
-import { useState } from "react"
-// Puedes renombrar o adaptar estos componentes posteriormente según tus tablas de exámenes/reactivos
-import TableTreatments from "../components/treatments/Table"
-import ModalTreatments from "../components/treatments/Modal"
+import { useParams, Link } from "react-router"
+import { FaArrowLeft, FaCheckCircle } from "react-icons/fa"
 
 const Details = () => {
-    const [simulaciones, setSimulaciones] = useState(["demo"])
+    const { id } = useParams()
 
     return (
-        <div className="max-w-6xl mx-auto p-6 bg-white rounded-xl shadow-md my-6">
-            <div>
-                <h1 className='font-black text-3xl text-blue-950'>Detalles de la Evaluación</h1>
-                <hr className='my-4 border-t-2 border-gray-200' />
-                <p className='mb-8 text-gray-600'>Este módulo te permite visualizar la información detallada del estudiante y su rendimiento en las pruebas adaptativas.</p>
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className='font-black text-3xl text-blue-950'>Detalle del Reactivo #{id}</h1>
+                    <p className='text-gray-600 text-sm mt-1'>Ficha técnica y parámetros adaptativos de evaluación.</p>
+                </div>
+                <Link
+                    to="/dashboard/list"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 text-blue-950 font-semibold rounded-xl hover:bg-slate-100 transition text-sm"
+                >
+                    <FaArrowLeft />
+                    <span>Volver al listado</span>
+                </Link>
             </div>
 
-            <div>
-                <div className='m-5 flex flex-col md:flex-row justify-between items-center gap-8'>
-                    <div className="w-full md:w-2/3">
-                        <ul className="list-disc pl-5 space-y-4">
-                            {/* Datos del Estudiante */}
-                            <li>
-                                <span className="text-blue-900 font-bold text-xl">Datos del Estudiante</span>
-                                <ul className="pl-5 mt-2 space-y-2">
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Cédula: </span>
-                                        <span className="text-gray-800">1750000000</span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Nombres completos: </span>
-                                        <span className="text-gray-800">María José Paredes</span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Carrera / Programa: </span>
-                                        <span className="text-gray-800">ESFOT - Desarrollo de Software</span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Correo institucional: </span>
-                                        <span className="text-gray-800">marja.paredes@epn.edu.ec</span>
-                                    </li>
-                                </ul>
-                            </li>
-
-                            {/* Datos de la Prueba Adaptativa */}
-                            <li>
-                                <span className="text-blue-900 font-bold text-xl">Detalles de la Simulación</span>
-                                <ul className="pl-5 mt-2 space-y-2">
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Área técnica: </span>
-                                        <span className="text-gray-800">Programación Web & Backend</span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Nivel alcanzado: </span>
-                                        <span className="text-gray-800">Intermedio - Avanzado</span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Fecha de evaluación: </span>
-                                        <span className="text-gray-800">2026-06-15</span>
-                                    </li>
-                                    <li className="text-md flex items-center gap-2">
-                                        <span className="text-gray-600 font-bold">Estado: </span>
-                                        <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                                            Completado
-                                        </span>
-                                    </li>
-                                    <li className="text-md">
-                                        <span className="text-gray-600 font-bold">Observación: </span>
-                                        <span className="text-gray-800">Excelente dominio en estructuras lógicas y consultas SQL.</span>
-                                    </li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </div>
-                    
-                    {/* Icono o Imagen lateral temática */}
-                    <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 flex items-center justify-center">
-                        <img 
-                            src="https://cdn-icons-png.flaticon.com/512/3281/3281289.png" 
-                            alt="Evaluación técnica" 
-                            className='h-48 w-48 object-contain' 
-                        />
-                    </div>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                <div className="flex flex-wrap gap-2">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900">
+                        Área: Desarrollo Web & Frontend
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        Dificultad: Intermedio
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        <FaCheckCircle /> Activo
+                    </span>
                 </div>
 
-                <hr className='my-6 border-t-2 border-gray-200' />
-
-                {/* Sección de Historial / Reactivos */}
-                <div className='flex justify-between items-center mb-6'>
-                    <div>
-                        <h3 className='font-bold text-xl text-blue-950'>Historial de Reactivos Respondidos</h3>
-                        <p className='text-sm text-gray-600'>Este módulo te permite revisar el detalle de preguntas respondidas en la simulación</p>
-                    </div>
-
-                    <button className="px-5 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 font-semibold transition">
-                        Exportar Reporte
-                    </button>
+                <div>
+                    <h2 className="text-sm font-bold text-gray-500 uppercase">Enunciado</h2>
+                    <p className="text-lg font-semibold text-blue-950 mt-1">
+                        ¿Cuál es el propósito principal de useEffect en React?
+                    </p>
                 </div>
-                
-                {/* Mostrar los registros / historial */}
-                {
-                    simulaciones.length == 0
-                        ?
-                        <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50" role="alert">
-                            <span className="font-medium">No existen registros de evaluaciones previas.</span>
-                        </div>
-                        :
-                        <TableTreatments treatments={simulaciones} />
-                }
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                    <div className="p-3 rounded-xl border border-emerald-400 bg-emerald-50 text-sm font-semibold text-emerald-950">
+                        A) Ejecutar efectos secundarios sincronizados con el ciclo de vida del componente (Correcta)
+                    </div>
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-gray-700">
+                        B) Crear contextos globales sin necesidad de proveedores
+                    </div>
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-gray-700">
+                        C) Compilar estilos de Tailwind CSS en tiempo de ejecución
+                    </div>
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-gray-700">
+                        D) Reemplazar el enrutamiento de React Router
+                    </div>
+                </div>
             </div>
         </div>
     )

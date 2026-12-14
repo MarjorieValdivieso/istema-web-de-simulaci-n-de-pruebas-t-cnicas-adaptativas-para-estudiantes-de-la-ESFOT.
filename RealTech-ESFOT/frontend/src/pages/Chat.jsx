@@ -1,75 +1,75 @@
 import { useState } from "react"
+import storeProfile from "../context/storeProfile"
 
 const Chat = () => {
-    const [chatIniciado, setChatIniciado] = useState(false)
-    const [nombreEstudiante, setNombreEstudiante] = useState("")
+    const { user } = storeProfile()
+    const [ingresado, setIngresado] = useState(false)
+    const [nombreSala, setNombreSala] = useState(user?.nombre || "")
+    const [mensaje, setMensaje] = useState("")
+    const [mensajes, setMensajes] = useState([
+        { autor: "Tutor ESFOT", texto: "Bienvenido a la sala de consultas técnicas. ¿En qué tema necesitas apoyo?" }
+    ])
 
-    const handleIniciarChat = (e) => {
+    const handleEntrar = (e) => {
         e.preventDefault()
-        if (nombreEstudiante.trim() !== "") {
-            setChatIniciado(true)
-        }
+        if (nombreSala.trim()) setIngresado(true)
+    }
+
+    const handleEnviar = (e) => {
+        e.preventDefault()
+        if (!mensaje.trim()) return
+        setMensajes([...mensajes, { autor: nombreSala, texto: mensaje }])
+        setMensaje("")
+    }
+
+    if (!ingresado) {
+        return (
+            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-xs max-w-lg mx-auto mt-10">
+                <h2 className="text-2xl font-black text-blue-950 mb-2">Sala de Soporte Académico</h2>
+                <p className="text-sm text-gray-600 mb-6">Ingresa tu nombre o alias institucional para unirte al chat en tiempo real.</p>
+                <form onSubmit={handleEntrar} className="flex flex-col sm:flex-row gap-3">
+                    <input
+                        type="text"
+                        value={nombreSala}
+                        onChange={(e) => setNombreSala(e.target.value)}
+                        placeholder="Tu nombre completo"
+                        className="flex-1 rounded-xl border border-gray-300 py-2.5 px-3 text-gray-700"
+                    />
+                    <button className="py-2.5 px-6 bg-blue-900 text-white font-bold rounded-xl hover:bg-blue-800 transition cursor-pointer">
+                        Ingresar
+                    </button>
+                </form>
+            </div>
+        )
     }
 
     return (
-        <div className="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-md my-6 h-[80vh] flex flex-col justify-between">
-            <div>
-                <h1 className='font-black text-3xl text-blue-950'>Soporte y Consultas - ESFOT</h1>
-                <hr className='my-4 border-t-2 border-gray-200' />
-                <p className='mb-6 text-gray-600'>
-                    {chatIniciado 
-                        ? `Estudiante: ${nombreEstudiante} - Canal de asistencia técnica activa.` 
-                        : "Este módulo te permite resolver dudas acerca de las simulaciones y pruebas adaptativas."}
-                </p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[70vh]">
+            <div className="p-4 border-b border-slate-200 bg-blue-950 text-white rounded-t-2xl font-bold">
+                Chat Técnico ESFOT — Conectado como {nombreSala}
             </div>
 
-            {!chatIniciado ? (
-                /* Formulario para ingresar al chat / soporte */
-                <div className="flex flex-col items-center justify-center flex-1">
-                    <form onSubmit={handleIniciarChat} className="w-full max-w-md flex flex-col gap-4">
-                        <input
-                            type="text"
-                            value={nombreEstudiante}
-                            onChange={(e) => setNombreEstudiante(e.target.value)}
-                            placeholder="Ingresa tu nombre y apellido"
-                            required
-                            className="w-full rounded-md border border-gray-300 focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900 py-2 px-3 text-gray-700"
-                        />
-                        <button 
-                            type="submit"
-                            className="py-3 w-full block text-center bg-blue-900 text-white font-semibold rounded-xl hover:bg-blue-800 transition duration-300"
-                        >
-                            Iniciar Consulta
-                        </button>
-                    </form>
-                </div>
-            ) : (
-                /* Interfaz del chat / soporte activo */
-                <div className="flex flex-col flex-1 justify-between">
-                    <div className="flex flex-col space-y-4 p-3 overflow-y-auto flex-1 bg-slate-50 rounded-lg border border-gray-200">
-                        <div className="self-start bg-blue-100 text-blue-900 p-3 rounded-lg max-w-md text-sm">
-                            <p className="font-bold">Soporte ESFOT</p>
-                            <p>Hola {nombreEstudiante}, ¿en qué podemos ayudarte con tu prueba técnica adaptativa el día de hoy?</p>
-                        </div>
+            <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50">
+                {mensajes.map((m, i) => (
+                    <div key={i} className="bg-white p-3 rounded-xl border border-slate-200 max-w-md shadow-2xs">
+                        <p className="text-xs font-bold text-blue-900">{m.autor}</p>
+                        <p className="text-sm text-gray-700 mt-0.5">{m.texto}</p>
                     </div>
+                ))}
+            </div>
 
-                    <div className="border-t-2 border-gray-200 pt-4 mt-4">
-                        <form onSubmit={(e) => e.preventDefault()} className="flex gap-2">
-                            <input 
-                                type="text" 
-                                placeholder="Escribe tu mensaje o duda técnica..." 
-                                className="flex-1 focus:outline-none focus:border-blue-900 text-gray-700 placeholder-gray-400 px-3 bg-gray-100 rounded-lg py-3 border border-gray-300"
-                            />
-                            <button 
-                                type="submit"
-                                className="inline-flex items-center justify-center rounded-lg px-6 py-3 transition duration-300 text-white bg-blue-900 hover:bg-blue-800 focus:outline-none font-bold"
-                            >
-                                Enviar
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <form onSubmit={handleEnviar} className="p-4 border-t border-slate-200 flex gap-3">
+                <input
+                    type="text"
+                    value={mensaje}
+                    onChange={(e) => setMensaje(e.target.value)}
+                    placeholder="Escribe tu consulta técnica..."
+                    className="flex-1 rounded-xl border border-gray-300 px-3 py-2.5 text-gray-700 focus:outline-none focus:border-blue-900"
+                />
+                <button className="px-6 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold transition cursor-pointer">
+                    Enviar
+                </button>
+            </form>
         </div>
     )
 }

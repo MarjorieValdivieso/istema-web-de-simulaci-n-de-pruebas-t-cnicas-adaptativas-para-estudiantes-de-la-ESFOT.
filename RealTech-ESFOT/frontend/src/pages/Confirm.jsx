@@ -1,56 +1,41 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useCallback } from 'react'
 import { Link, useParams } from 'react-router'
+import { ToastContainer } from 'react-toastify'
+import { FaCheckCircle } from 'react-icons/fa'
 import { useFetch } from '../hooks/useFetch'
-import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa'
 
 export const Confirm = () => {
-    const { token } = useParams()
     const { fetchDataBackend } = useFetch()
-    const [status, setStatus] = useState("loading") // loading | ok | error
-    const called = useRef(false)
+    const { token } = useParams()
+
+    const verifyToken = useCallback(async () => {
+        if (!token) return
+        const url = `${import.meta.env.VITE_BACKEND_URL}/confirmar/${token}`
+        await fetchDataBackend(url)
+    }, [token, fetchDataBackend])
 
     useEffect(() => {
-        if (called.current) return
-        called.current = true
-        const confirmAccount = async () => {
-            const url = `${import.meta.env.VITE_BACKEND_URL}/confirmar/${token}`
-            const response = await fetchDataBackend(url, null, "GET")
-            setStatus(response ? "ok" : "error")
-        }
-        confirmAccount()
-    }, [])
+        verifyToken()
+    }, [verifyToken])
 
     return (
-        <div className="flex flex-col items-center justify-center h-screen bg-slate-50 px-4">
-            
-            {/* Icono o Imagen de éxito */}
-            <div className="mb-6 text-blue-900">
-                {status === "error"
-                    ? <FaTimesCircle className="text-8xl text-red-700" />
-                    : <FaCheckCircle className="text-8xl" />}
-            </div>
-
-            <div className="flex flex-col items-center justify-center max-w-md text-center bg-white p-8 rounded-2xl shadow-md border border-gray-100 w-full">
-                <p className="text-3xl md:text-4xl font-extrabold text-blue-950 mt-4">
-                    {status === "loading" && "Confirmando cuenta..."}
-                    {status === "ok" && "¡Cuenta Confirmada!"}
-                    {status === "error" && "No se pudo confirmar"}
+        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4">
+            <ToastContainer />
+            <div className="bg-white p-8 md:p-12 rounded-2xl shadow-md border border-slate-200 max-w-md w-full text-center">
+                <div className="w-20 h-20 mx-auto rounded-full bg-blue-50 text-blue-900 flex items-center justify-center mb-6">
+                    <FaCheckCircle size={44} />
+                </div>
+                <h1 className="text-2xl md:text-3xl font-black text-blue-950">Cuenta Verificada</h1>
+                <p className="text-gray-600 mt-3 text-sm md:text-base">
+                    Tu correo institucional ha sido confirmado correctamente. Ya puedes ingresar al simulador de pruebas técnicas de la ESFOT.
                 </p>
-                
-                <p className="text-gray-600 mt-4 text-base">
-                    {status === "error"
-                        ? "El enlace es inválido o la cuenta ya fue confirmada. Intenta iniciar sesión."
-                        : "Tu correo ha sido verificado con éxito. Ya puedes acceder al sistema de simulaciones adaptativas de la ESFOT."}
-                </p>
-
-                <Link 
-                    to="/login" 
-                    className="p-3 mt-8 w-full text-center bg-blue-900 text-white font-semibold border rounded-xl hover:bg-blue-800 transition duration-300 shadow-sm"
+                <Link
+                    to="/login"
+                    className="mt-8 block w-full py-3 px-6 bg-blue-900 text-white font-bold rounded-xl hover:bg-blue-800 transition shadow-sm"
                 >
                     Iniciar Sesión
                 </Link>
             </div>
-
         </div>
     )
 }

@@ -1,119 +1,108 @@
 import { Link, Outlet, useLocation } from 'react-router'
-
+import { FaChartPie, FaUserCog, FaClipboardList, FaPlusCircle, FaComments, FaSignOutAlt, FaGraduationCap } from 'react-icons/fa'
+import storeAuth from '../context/storeAuth'
+import storeProfile from '../context/storeProfile'
 
 const Dashboard = () => {
     const location = useLocation()
     const urlActual = location.pathname
+    const { clearToken, roll } = storeAuth()
+    const { user, clearUser } = storeProfile()
 
+    const handleLogout = () => {
+        clearToken()
+        clearUser()
+    }
+
+    const navItems = [
+        { to: '/dashboard', label: 'Panel General', icon: <FaChartPie /> },
+        { to: '/dashboard/profile', label: 'Mi Perfil', icon: <FaUserCog /> },
+        { to: '/dashboard/list', label: 'Banco de Reactivos', icon: <FaClipboardList /> },
+        { to: '/dashboard/create', label: 'Nuevo Reactivo', icon: <FaPlusCircle /> },
+        { to: '/dashboard/chat', label: 'Sala de Soporte', icon: <FaComments /> },
+    ]
 
     return (
-    
-        <div className='md:flex md:min-h-screen'>
-
-
-            {/* Menú de navegación lateral */}
-            <div className='md:w-1/5 px-5 py-4' style={{ background: 'linear-gradient(135deg, #1F4E5F 0%, #183D4A 0%, #112C36 0%)' }}>
-
-                <h2 className='text-4xl font-black text-center text-slate-200'>SMARTVET</h2>
-
-                <img src="https://cdn-icons-png.flaticon.com/512/2138/2138508.png" alt="img-client" className="m-auto mt-8 
-                    p-1 border-2 border-slate-500 rounded-full" width={120} height={120} />
-
-
-                {/* Nombre de usuario */}
-                <p className='text-slate-400 text-center my-4 text-sm'> <span className='bg-green-600 w-3 h-3 
-                    inline-block rounded-full'></span> Bienvenido - </p>
-                
-
-                {/* Rol de usuario */}
-                <p className='text-slate-400 text-center my-4 text-sm'> Rol - </p>
-                
-                
-                <hr className="mt-5 border-slate-500" />
-
-
-                {/* Enlaces de navegación*/}
-                <ul className="mt-5">
-
-                    {/* Enlaces a Dashboard*/}
-                    <li className="text-center">
-                        <Link to='/dashboard' 
-                        className={`${urlActual === '/dashboard' ? 'text-slate-200 bg-gray-900 px-3 py-2 rounded-md text-center' : 'text-slate-600'} text-xl block mt-2 hover:text-slate-600`}>Dashboard</Link>
-                    </li>
-
-
-                    {/* Enlaces a Perfil*/}
-                    <li className="text-center">
-                        <Link to='/dashboard/profile' 
-                        className={`${urlActual === '/dashboard/profile' ? 'text-slate-200 bg-gray-900 px-3 py-2 rounded-md text-center' : 'text-slate-600'} text-xl block mt-2 hover:text-slate-600`}>Perfil</Link>
-                    </li>
-
-
-                    {/* Enlaces a Listar */}
-                    <li className="text-center">
-                        <Link to='/dashboard/list' 
-                        className={`${urlActual === '/dashboard/list' ? 'text-slate-200 bg-gray-900 px-3 py-2 rounded-md text-center' : 'text-slate-600'} text-xl block mt-2 hover:text-slate-600`}>Listar</Link>
-                    </li>
-
-
-                    {/* Enlaces a Crear */}
-                    <li className="text-center">
-                        <Link to='/dashboard/create' 
-                        className={`${urlActual === '/dashboard/create' ? 'text-slate-100 bg-gray-900 px-3 py-2 rounded-md text-center' : 'text-slate-600'} text-xl block mt-2 hover:text-slate-600`}>Crear</Link>
-                    </li>
-
-
-                    {/* Enlaces a Chat */}
-                    <li className="text-center">
-                        <Link to='/dashboard/chat' 
-                        className={`${urlActual === '/dashboard/chat' ? 'text-slate-100 bg-gray-900 px-3 py-2 rounded-md text-center' : 'text-slate-600'} text-xl block mt-2 hover:text-slate-600`}>Chat</Link>
-                    </li>
-                </ul>
-
-            </div>
-
-
-
-            <div className='flex-1 flex flex-col justify-between h-screen bg-gray-100'>
-
-                {/* Menú de navegación superior */}
-                <div className='flex md:justify-end items-center gap-5 justify-center' style={{ background: 'linear-gradient(135deg, #1F4E5F 0%, #183D4A 0%, #112C36 0%)' }}>
-                
-                    {/* Nombre de usuario */}
-                    <div className='text-md font-semibold text-slate-100'>
-                        Usuario - 
+        <div className='md:flex md:min-h-screen bg-slate-50'>
+            {/* Menú lateral */}
+            <aside className='md:w-64 bg-blue-950 text-white px-5 py-6 flex flex-col justify-between shadow-xl'>
+                <div>
+                    <div className='text-center'>
+                        <span className='inline-block bg-blue-900 border border-blue-800 px-3 py-1 rounded-xl text-xs font-bold tracking-widest uppercase text-blue-200 mb-2'>
+                            EPN • ESFOT
+                        </span>
+                        <h2 className='text-2xl font-black tracking-wide text-white'>ESFOT TEST</h2>
                     </div>
-                
-                
-                    <div>
-                        <img src="https://cdn-icons-png.flaticon.com/512/4715/4715329.png" alt="img-client" className="border-2 border-green-600 rounded-full" width={50} height={50} />
-                    </div>
-                
 
-                    {/* Botón salir */}
-                    <div>
-                        <Link to='/' className=" text-white mr-3 text-md block hover:bg-red-900 text-center
-                        bg-red-800 px-4 py-1 rounded-lg">Salir</Link>
+                    <div className='mt-6 flex flex-col items-center'>
+                        <div className='w-20 h-20 rounded-full bg-blue-900 border-2 border-blue-400 flex items-center justify-center text-blue-100 shadow-inner'>
+                            <FaGraduationCap size={36} />
+                        </div>
+                        <p className='text-slate-200 text-center mt-3 text-sm font-semibold flex items-center gap-2'>
+                            <span className='bg-emerald-500 w-2.5 h-2.5 inline-block rounded-full'></span>
+                            {user?.nombre ? `${user.nombre} ${user.apellido || ''}` : 'Usuario ESFOT'}
+                        </p>
+                        <p className='text-blue-300 text-center mt-1 text-xs uppercase tracking-wider'>
+                            Rol: {user?.rol || roll || 'Estudiante'}
+                        </p>
                     </div>
-                
+
+                    <hr className='my-6 border-blue-800' />
+
+                    <ul className='space-y-2'>
+                        {navItems.map((item) => {
+                            const active = urlActual === item.to
+                            return (
+                                <li key={item.to}>
+                                    <Link
+                                        to={item.to}
+                                        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+                                            active
+                                                ? 'bg-blue-800 text-white shadow-sm'
+                                                : 'text-blue-200 hover:bg-blue-900/60 hover:text-white'
+                                        }`}
+                                    >
+                                        {item.icon}
+                                        <span>{item.label}</span>
+                                    </Link>
+                                </li>
+                            )
+                        })}
+                    </ul>
                 </div>
-                
-                
-                {/* Contenido para mostra el contenido de las páginas internas */}
-                <div className='overflow-y-scroll p-8'>
+
+                <div className='pt-6 border-t border-blue-900 text-center text-xs text-blue-300'>
+                    Simulación Técnica Adaptativa
+                </div>
+            </aside>
+
+            {/* Área principal */}
+            <div className='flex-1 flex flex-col justify-between min-h-screen'>
+                {/* Barra superior */}
+                <header className='bg-white border-b border-slate-200 px-6 py-3 flex justify-between md:justify-end items-center gap-4 shadow-xs'>
+                    <div className='text-sm font-semibold text-blue-950'>
+                        {user?.email || 'Sesión activa'}
+                    </div>
+                    <Link
+                        to='/'
+                        onClick={handleLogout}
+                        className='inline-flex items-center gap-2 text-white text-sm font-semibold bg-red-700 hover:bg-red-800 px-4 py-2 rounded-xl transition'
+                    >
+                        <FaSignOutAlt />
+                        <span>Salir</span>
+                    </Link>
+                </header>
+
+                {/* Contenido dinámico */}
+                <main className='flex-1 overflow-y-auto p-6 md:p-8'>
                     <Outlet />
-                </div>
-                
-                
-                <div className='h-12'style={{ background: 'linear-gradient(135deg, #1F4E5F 0%, #183D4A 0%, #112C36 0%)' }}>
-                    <p className='text-center  text-slate-100 leading-[2.9rem] 
-                    underline'>Todos los derechos reservados</p>
-                </div>
+                </main>
 
+                {/* Footer */}
+                <footer className='bg-blue-950 text-blue-200 text-xs py-3 px-6 text-center'>
+                    © 2026 Escuela de Formación de Tecnólogos (ESFOT) - EPN. Todos los derechos reservados.
+                </footer>
             </div>
-
-
-
         </div>
     )
 }
