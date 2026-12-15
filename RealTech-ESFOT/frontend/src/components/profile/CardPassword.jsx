@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { toast } from "react-toastify"
 import storeAuth from "../../context/storeAuth"
+import storeProfile from "../../context/storeProfile"
 import { useFetch } from "../../hooks/useFetch"
 
 const CardPassword = () => {
     const { token } = storeAuth()
+    const { user } = storeProfile()
     const { fetchDataBackend, loading } = useFetch()
 
     const [passwords, setPasswords] = useState({
@@ -25,8 +27,11 @@ const CardPassword = () => {
             return
         }
 
-        const url = `${import.meta.env.VITE_BACKEND_URL}/actualizar-password`
-        const response = await fetchDataBackend(url, passwords, "PUT", {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/usuario/actualizarpassword/${user._id}`
+        const response = await fetchDataBackend(url, {
+            passwordactual: passwords.passwordActual,
+            passwordnuevo: passwords.passwordNuevo
+        }, "PUT", {
             Authorization: `Bearer ${token}`
         })
 
