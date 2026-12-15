@@ -15,7 +15,7 @@ const Login = () => {
     const { setToken, setRoll } = storeAuth()
 
     const loginUser = async (dataForm) => {
-        const url = `${import.meta.env.VITE_BACKEND_URL}/veterinario/login`
+        const url = `${import.meta.env.VITE_BACKEND_URL}/login`
         const response = await fetchDataBackend(url, dataForm, "POST")
 
         if (response?.token) {
