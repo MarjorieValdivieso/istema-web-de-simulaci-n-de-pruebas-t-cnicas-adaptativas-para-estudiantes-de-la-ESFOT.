@@ -1,17 +1,38 @@
 import { useState } from "react"
 import { toast } from "react-toastify"
+import storeAuth from "../../context/storeAuth"
+import { useFetch } from "../../hooks/useFetch"
 
 const CardPassword = () => {
-    const [passwords, setPasswords] = useState({ actual: "", nueva: "" })
+    const { token } = storeAuth()
+    const { fetchDataBackend, loading } = useFetch()
 
-    const handleSubmit = (e) => {
+    const [passwords, setPasswords] = useState({
+        passwordActual: "",
+        passwordNuevo: ""
+    })
+
+    const handleSubmit = async (e) => {
         e.preventDefault()
-        if (!passwords.actual || !passwords.nueva) {
-            toast.error("Completa ambos campos de contraseña")
+
+        if (!passwords.passwordActual || !passwords.passwordNuevo) {
+            toast.error("Completa la contraseña actual y la nueva contraseña")
             return
         }
-        toast.success("Contraseña actualizada correctamente")
-        setPasswords({ actual: "", nueva: "" })
+
+        if (passwords.passwordNuevo.length < 6) {
+            toast.error("La nueva contraseña debe tener al menos 6 caracteres")
+            return
+        }
+
+        const url = `${import.meta.env.VITE_BACKEND_URL}/actualizar-password`
+        const response = await fetchDataBackend(url, passwords, "PUT", {
+            Authorization: `Bearer ${token}`
+        })
+
+        if (response) {
+            setPasswords({ passwordActual: "", passwordNuevo: "" })
+        }
     }
 
     return (
@@ -22,8 +43,8 @@ const CardPassword = () => {
                     <label className="mb-1 block text-sm font-semibold text-gray-700">Contraseña actual</label>
                     <input
                         type="password"
-                        value={passwords.actual}
-                        onChange={(e) => setPasswords({ ...passwords, actual: e.target.value })}
+                        value={passwords.passwordActual}
+                        onChange={(e) => setPasswords({ ...passwords, passwordActual: e.target.value })}
                         placeholder="Ingresa tu contraseña actual"
                         className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700"
                     />
@@ -32,17 +53,18 @@ const CardPassword = () => {
                     <label className="mb-1 block text-sm font-semibold text-gray-700">Nueva contraseña</label>
                     <input
                         type="password"
-                        value={passwords.nueva}
-                        onChange={(e) => setPasswords({ ...passwords, nueva: e.target.value })}
+                        value={passwords.passwordNuevo}
+                        onChange={(e) => setPasswords({ ...passwords, passwordNuevo: e.target.value })}
                         placeholder="Ingresa la nueva contraseña"
                         className="block w-full rounded-xl border border-gray-300 py-2 px-3 text-gray-700"
                     />
                 </div>
                 <button
                     type="submit"
-                    className='bg-blue-900 px-6 py-2.5 text-white font-bold rounded-xl hover:bg-blue-800 cursor-pointer transition'
+                    disabled={loading}
+                    className='bg-blue-900 px-6 py-2.5 text-white font-bold rounded-xl hover:bg-blue-800 cursor-pointer transition disabled:opacity-60'
                 >
-                    Actualizar contraseña
+                    {loading ? "Actualizando..." : "Actualizar contraseña"}
                 </button>
             </form>
         </div>
