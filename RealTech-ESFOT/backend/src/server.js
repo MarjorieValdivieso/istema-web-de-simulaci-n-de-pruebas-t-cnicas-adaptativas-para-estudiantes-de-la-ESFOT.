@@ -1,3 +1,4 @@
+import os from "node:os"
 import express from "express"
 import dotenv from "dotenv"
 import cors from "cors"
@@ -19,7 +20,7 @@ cloudinary.config({
 
 app.use(express.json())
 app.use(cors())
-app.use(fileUpload({ useTempFiles: true, tempFileDir: "/tmp/" }))
+app.use(fileUpload({ useTempFiles: true, tempFileDir: os.tmpdir() }))
 
 app.set("port", process.env.PORT || 3000)
 

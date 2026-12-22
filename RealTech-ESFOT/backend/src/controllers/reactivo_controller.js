@@ -36,10 +36,21 @@ const registrarReactivo = async (req, res) => {
 
         await nuevoReactivo.save()
 
-        res.status(201).json({ msg: "Reactivo registrado correctamente" })
+        return res.status(201).json({ msg: "Reactivo registrado correctamente" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
-export { registrarReactivo }
+const listarReactivos = async (_req, res) => {
+    try {
+        const reactivos = await Reactivo.find()
+            .populate("creadoPor", "nombre apellido rol")
+            .sort({ createdAt: -1 })
+        return res.status(200).json(reactivos)
+    } catch (error) {
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
+    }
+}
+
+export { registrarReactivo, listarReactivos }

@@ -14,6 +14,7 @@ const verificarTokenJWT = async (req, res, next) => {
         const { id } = jwt.verify(token, process.env.JWT_SECRET)
         const usuarioBDD = await Usuario.findById(id).select("-password").lean()
         if (!usuarioBDD) return res.status(401).json({ msg: "Usuario no encontrado" })
+        if (!usuarioBDD.status) return res.status(403).json({ msg: "Cuenta deshabilitada" })
         req.usuarioHeader = usuarioBDD
         next()
     } catch (error) {

@@ -13,20 +13,34 @@ const registro = async (req, res) => {
             return res.status(400).json({ msg: "El password debe tener al menos 6 caracteres" })
         }
 
-        const verificarEmailBDD = await Usuario.findOne({ email })
+        const emailNormalizado = email.trim().toLowerCase()
+        const verificarEmailBDD = await Usuario.findOne({ email: emailNormalizado })
         if (verificarEmailBDD) {
             return res.status(400).json({ msg: "Lo sentimos, el email ya se encuentra registrado" })
         }
 
-        const nuevoUsuario = new Usuario({ nombre, apellido, direccion, celular, carrera, semestre, email })
+        const nuevoUsuario = new Usuario({
+            nombre,
+            apellido,
+            direccion,
+            celular,
+            carrera,
+            semestre: semestre === "" ? null : semestre,
+            email: emailNormalizado
+        })
         nuevoUsuario.password = await nuevoUsuario.encryptPassword(password)
         const token = nuevoUsuario.createToken()
-        await sendMailToRegister(email, token)
         await nuevoUsuario.save()
 
-        res.status(201).json({ msg: "Revisa tu correo electrónico para confirmar tu cuenta" })
+        try {
+            await sendMailToRegister(emailNormalizado, token)
+        } catch (mailError) {
+            console.error("Error enviando correo de confirmación:", mailError.message)
+        }
+
+        return res.status(201).json({ msg: "Revisa tu correo electrónico para confirmar tu cuenta" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -43,9 +57,9 @@ const confirmarMail = async (req, res) => {
         usuarioBDD.confirmEmail = true
         await usuarioBDD.save()
 
-        res.status(200).json({ msg: "Cuenta confirmada, ya puedes iniciar sesión" })
+        return res.status(200).json({ msg: "Cuenta confirmada, ya puedes iniciar sesión" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -57,7 +71,8 @@ const login = async (req, res) => {
             return res.status(400).json({ msg: "Debes llenar todos los campos" })
         }
 
-        const usuarioBDD = await Usuario.findOne({ email })
+        const emailNormalizado = email.trim().toLowerCase()
+        const usuarioBDD = await Usuario.findOne({ email: emailNormalizado })
         if (!usuarioBDD) {
             return res.status(404).json({ msg: "El usuario no se encuentra registrado" })
         }
@@ -76,7 +91,7 @@ const login = async (req, res) => {
         const token = crearTokenJWT(usuarioBDD._id, usuarioBDD.rol)
         const { nombre, apellido, direccion, celular, carrera, semestre, nivelComplejidad, rol, _id } = usuarioBDD
 
-        res.status(200).json({
+        return res.status(200).json({
             token,
             nombre,
             apellido,
@@ -90,7 +105,7 @@ const login = async (req, res) => {
             email: usuarioBDD.email
         })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -102,18 +117,24 @@ const recuperarPassword = async (req, res) => {
             return res.status(400).json({ msg: "Debes ingresar un correo electrónico" })
         }
 
-        const usuarioBDD = await Usuario.findOne({ email })
+        const emailNormalizado = email.trim().toLowerCase()
+        const usuarioBDD = await Usuario.findOne({ email: emailNormalizado })
         if (!usuarioBDD) {
             return res.status(404).json({ msg: "El usuario no se encuentra registrado" })
         }
 
         const token = usuarioBDD.createToken()
         await usuarioBDD.save()
-        await sendMailToRecoveryPassword(email, token)
 
-        res.status(200).json({ msg: "Revisa tu correo electrónico para restablecer tu contraseña" })
+        try {
+            await sendMailToRecoveryPassword(emailNormalizado, token)
+        } catch (mailError) {
+            console.error("Error enviando correo de recuperación:", mailError.message)
+        }
+
+        return res.status(200).json({ msg: "Revisa tu correo electrónico para restablecer tu contraseña" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -126,9 +147,9 @@ const comprobarTokenPassword = async (req, res) => {
             return res.status(404).json({ msg: "Token inválido" })
         }
 
-        res.status(200).json({ msg: "Token confirmado, ya puedes crear tu nuevo password" })
+        return res.status(200).json({ msg: "Token confirmado, ya puedes crear tu nuevo password" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -156,15 +177,15 @@ const crearNuevoPassword = async (req, res) => {
         usuarioBDD.password = await usuarioBDD.encryptPassword(password)
         await usuarioBDD.save()
 
-        res.status(200).json({ msg: "Password actualizado, ya puedes iniciar sesión" })
+        return res.status(200).json({ msg: "Password actualizado, ya puedes iniciar sesión" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
 const perfil = (req, res) => {
     const { token, confirmEmail, createdAt, updatedAt, __v, ...datosPerfil } = req.usuarioHeader
-    res.status(200).json(datosPerfil)
+    return res.status(200).json(datosPerfil)
 }
 
 const actualizarPerfil = async (req, res) => {
@@ -177,12 +198,15 @@ const actualizarPerfil = async (req, res) => {
 
         const usuarioBDD = await Usuario.findById(req.usuarioHeader._id)
 
-        if (email && email.trim().toLowerCase() !== usuarioBDD.email) {
-            const verificarEmailBDD = await Usuario.findOne({ email })
-            if (verificarEmailBDD) {
-                return res.status(400).json({ msg: "El email ya se encuentra registrado" })
+        if (email) {
+            const emailNormalizado = email.trim().toLowerCase()
+            if (emailNormalizado !== usuarioBDD.email) {
+                const verificarEmailBDD = await Usuario.findOne({ email: emailNormalizado })
+                if (verificarEmailBDD) {
+                    return res.status(400).json({ msg: "El email ya se encuentra registrado" })
+                }
+                usuarioBDD.email = emailNormalizado
             }
-            usuarioBDD.email = email
         }
 
         usuarioBDD.nombre = nombre ?? usuarioBDD.nombre
@@ -194,9 +218,9 @@ const actualizarPerfil = async (req, res) => {
         await usuarioBDD.save()
 
         const { password, token, confirmEmail, createdAt, updatedAt, __v, ...datosPerfil } = usuarioBDD.toObject()
-        res.status(200).json({ msg: "Perfil actualizado correctamente", usuario: datosPerfil })
+        return res.status(200).json({ msg: "Perfil actualizado correctamente", usuario: datosPerfil })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -220,18 +244,18 @@ const actualizarPassword = async (req, res) => {
         usuarioBDD.password = await usuarioBDD.encryptPassword(passwordnuevo)
         await usuarioBDD.save()
 
-        res.status(200).json({ msg: "Password actualizado correctamente" })
+        return res.status(200).json({ msg: "Password actualizado correctamente" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
 const listarUsuarios = async (req, res) => {
     try {
         const usuarios = await Usuario.find().select("-password -token").sort({ createdAt: -1 })
-        res.status(200).json(usuarios)
+        return res.status(200).json(usuarios)
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
@@ -254,7 +278,8 @@ const crearUsuario = async (req, res) => {
             return res.status(403).json({ msg: "Solo un administrador puede crear docentes o administradores" })
         }
 
-        const verificarEmailBDD = await Usuario.findOne({ email })
+        const emailNormalizado = email.trim().toLowerCase()
+        const verificarEmailBDD = await Usuario.findOne({ email: emailNormalizado })
         if (verificarEmailBDD) {
             return res.status(400).json({ msg: "El correo ya está registrado" })
         }
@@ -266,16 +291,16 @@ const crearUsuario = async (req, res) => {
             celular,
             carrera,
             semestre: semestre === "" ? null : semestre,
-            email,
+            email: emailNormalizado,
             rol: rolNuevo,
             confirmEmail: true
         })
         nuevoUsuario.password = await nuevoUsuario.encryptPassword(password)
         await nuevoUsuario.save()
 
-        res.status(201).json({ msg: "Usuario creado correctamente" })
+        return res.status(201).json({ msg: "Usuario creado correctamente" })
     } catch (error) {
-        res.status(500).json({ msg: `Error en el servidor - ${error}` })
+        return res.status(500).json({ msg: `Error en el servidor - ${error}` })
     }
 }
 
