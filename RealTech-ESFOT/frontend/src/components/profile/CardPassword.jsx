@@ -17,6 +17,11 @@ const CardPassword = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
 
+        if (!user?._id) {
+            toast.error("No se pudo identificar el usuario actual")
+            return
+        }
+
         if (!passwords.passwordActual || !passwords.passwordNuevo) {
             toast.error("Completa la contraseña actual y la nueva contraseña")
             return
@@ -42,7 +47,7 @@ const CardPassword = () => {
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs mt-6">
-            <h2 className='font-black text-xl mb-4 text-blue-950'>Cambiar contraseña</h2>
+            <h2 className="font-black text-xl mb-4 text-blue-950">Cambiar contraseña</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label className="mb-1 block text-sm font-semibold text-gray-700">Contraseña actual</label>
@@ -67,7 +72,7 @@ const CardPassword = () => {
                 <button
                     type="submit"
                     disabled={loading}
-                    className='bg-blue-900 px-6 py-2.5 text-white font-bold rounded-xl hover:bg-blue-800 cursor-pointer transition disabled:opacity-60'
+                    className="bg-blue-900 px-6 py-2.5 text-white font-bold rounded-xl hover:bg-blue-800 cursor-pointer transition disabled:opacity-60"
                 >
                     {loading ? "Actualizando..." : "Actualizar contraseña"}
                 </button>

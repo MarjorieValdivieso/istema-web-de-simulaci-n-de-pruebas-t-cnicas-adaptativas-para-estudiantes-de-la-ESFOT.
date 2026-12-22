@@ -9,6 +9,7 @@ import { NotFound } from './pages/NotFound'
 import { Forbidden } from './pages/Forbidden'
 import Dashboard from './layout/Dashboard'
 import Profile from './pages/Profile'
+import Users from './pages/Users'
 import List from './pages/List'
 import Details from './pages/Details'
 import Create from './pages/Create'
@@ -50,6 +51,7 @@ function App() {
           <Route path='/dashboard' element={<Dashboard />}>
             <Route index element={<Panel />} />
             <Route path='profile' element={<Profile />} />
+            <Route path='users' element={<Users />} />
             <Route path='list' element={<List />} />
             <Route path='details/:id' element={<Details />} />
             <Route path='create' element={<Create />} />
@@ -63,4 +65,3 @@ function App() {
 }
 
 export default App
-
