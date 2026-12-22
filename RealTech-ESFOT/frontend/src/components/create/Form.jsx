@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { toast, ToastContainer } from "react-toastify"
+import { toast } from "react-toastify"
 
 export const Form = () => {
     const [formData, setFormData] = useState({
@@ -30,7 +30,6 @@ export const Form = () => {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <ToastContainer />
 
             <fieldset className="bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
                 <legend className="text-sm font-bold text-blue-950 bg-blue-50 border border-blue-200 px-4 py-1 rounded-full">

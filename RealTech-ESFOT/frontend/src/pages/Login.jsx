@@ -2,7 +2,6 @@ import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
 import { Link, useNavigate } from "react-router"
 import { useForm } from "react-hook-form"
-import { ToastContainer } from "react-toastify"
 import { useFetch } from "../hooks/useFetch"
 import storeAuth from "../context/storeAuth"
 import storeProfile from "../context/storeProfile"
@@ -28,7 +27,6 @@ const Login = () => {
 
     return (
         <div className="flex flex-col sm:flex-row min-h-screen bg-slate-50">
-            <ToastContainer />
 
             <div className="hidden sm:flex sm:w-1/2 bg-blue-950 text-white flex-col justify-center items-center p-12 text-center">
                 <span className="bg-blue-900 border border-blue-800 px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase text-blue-200 mb-4">

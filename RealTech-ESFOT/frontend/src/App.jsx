@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { useEffect } from 'react'
+import { ToastContainer } from 'react-toastify'
 import { Home } from './pages/Home'
 import Login from './pages/Login'
 import { Register } from './pages/Register'
@@ -33,6 +34,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ToastContainer />
       <Routes>
         <Route element={<PublicRoute />}>
           <Route index element={<Home />} />
