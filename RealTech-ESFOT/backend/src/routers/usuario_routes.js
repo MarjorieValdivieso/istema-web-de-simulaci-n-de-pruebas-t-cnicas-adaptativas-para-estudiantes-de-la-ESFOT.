@@ -12,7 +12,7 @@ import {
     listarUsuarios,
     crearUsuario
 } from "../controllers/usuario_controller.js"
-import { verificarTokenJWT } from "../middlewares/JWT.js"
+import { verificarTokenJWT, verificarRol } from "../middlewares/JWT.js"
 
 const router = Router()
 
@@ -25,11 +25,9 @@ router.post("/nuevopassword/:token", crearNuevoPassword)
 
 router.get("/perfil", verificarTokenJWT, perfil)
 router.put("/perfil", verificarTokenJWT, actualizarPerfil)
-router.put("/usuario/:id", verificarTokenJWT, actualizarPerfil)
 router.put("/usuario/actualizarpassword/:id", verificarTokenJWT, actualizarPassword)
 
-// Sprint 2: gestión de usuarios (docente/admin)
-router.get("/usuarios", verificarTokenJWT, listarUsuarios)
-router.post("/usuarios", verificarTokenJWT, crearUsuario)
+router.get("/usuarios", verificarTokenJWT, verificarRol("docente", "admin"), listarUsuarios)
+router.post("/usuarios", verificarTokenJWT, verificarRol("docente", "admin"), crearUsuario)
 
 export default router

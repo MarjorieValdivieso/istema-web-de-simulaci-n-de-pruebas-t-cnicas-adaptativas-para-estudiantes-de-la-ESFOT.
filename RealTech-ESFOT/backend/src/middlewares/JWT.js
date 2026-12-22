@@ -21,4 +21,13 @@ const verificarTokenJWT = async (req, res, next) => {
     }
 }
 
-export { crearTokenJWT, verificarTokenJWT }
+const verificarRol = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.usuarioHeader.rol)) {
+            return res.status(403).json({ msg: "Acceso denegado: rol no autorizado" })
+        }
+        next()
+    }
+}
+
+export { crearTokenJWT, verificarTokenJWT, verificarRol }
